@@ -88,8 +88,8 @@ export default function ModelsPage() {
         </div>
 
         {/* Filters */}
-        <div className="mt-6 flex flex-wrap items-center gap-2.5">
-          <div className="relative flex-1 min-w-[220px]">
+        <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="relative w-full sm:flex-1 sm:min-w-[220px]">
             <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
               type="text"
@@ -100,13 +100,13 @@ export default function ModelsPage() {
             />
           </div>
 
-          <div className="flex rounded-full border border-[var(--border)] bg-[var(--bg-card)] p-1 text-xs">
+          <div className="flex w-full sm:w-fit rounded-full border border-[var(--border)] bg-[var(--bg-card)] p-1 text-xs">
             {(["all", "free", "paid"] as const).map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => setTierFilter(t)}
-                className={`rounded-full px-3.5 py-1.5 font-medium capitalize transition-colors ${
+                className={`flex-1 sm:flex-none whitespace-nowrap rounded-full px-3.5 py-1.5 font-medium capitalize transition-colors ${
                   tierFilter === t
                     ? "bg-[var(--pill-bg)] text-[var(--pill-text)]"
                     : "text-[var(--text-muted)]"
@@ -117,38 +117,40 @@ export default function ModelsPage() {
             ))}
           </div>
 
-          <select
-            value={capFilter}
-            onChange={(e) => setCapFilter(e.target.value)}
-            className="rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3.5 py-2 text-xs outline-none"
-          >
-            <option value="all">All Capabilities</option>
-            <option value="reasoning">Reasoning</option>
-            <option value="vision">Vision</option>
-            <option value="tools">Tool Calling</option>
-          </select>
+          <div className="grid w-full sm:w-auto grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+            <select
+              value={capFilter}
+              onChange={(e) => setCapFilter(e.target.value)}
+              className="w-full sm:w-auto rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3.5 py-2 text-xs outline-none"
+            >
+              <option value="all">All Capabilities</option>
+              <option value="reasoning">Reasoning</option>
+              <option value="vision">Vision</option>
+              <option value="tools">Tool Calling</option>
+            </select>
 
-          <select
-            value={vendorFilter}
-            onChange={(e) => setVendorFilter(e.target.value)}
-            className="rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3.5 py-2 text-xs outline-none"
-          >
-            {vendors.map((v) => (
-              <option key={v} value={v}>
-                {v === "all" ? "All Vendors" : v}
-              </option>
-            ))}
-          </select>
+            <select
+              value={vendorFilter}
+              onChange={(e) => setVendorFilter(e.target.value)}
+              className="w-full sm:w-auto rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3.5 py-2 text-xs outline-none"
+            >
+              {vendors.map((v) => (
+                <option key={v} value={v}>
+                  {v === "all" ? "All Vendors" : v}
+                </option>
+              ))}
+            </select>
 
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as "default" | "cheapest" | "context")}
-            className="rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3.5 py-2 text-xs outline-none"
-          >
-            <option value="default">Featured</option>
-            <option value="cheapest">Cheapest First</option>
-            <option value="context">Largest Context</option>
-          </select>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as "default" | "cheapest" | "context")}
+              className="col-span-2 sm:col-span-1 w-full sm:w-auto rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3.5 py-2 text-xs outline-none"
+            >
+              <option value="default">Featured</option>
+              <option value="cheapest">Cheapest First</option>
+              <option value="context">Largest Context</option>
+            </select>
+          </div>
         </div>
 
         {/* Grid */}
@@ -190,7 +192,7 @@ export default function ModelsPage() {
                     onClick={() => copyId(m.id)}
                     className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)] hover:text-[var(--text)]"
                   >
-                    <span className="max-w-[200px] truncate">{m.id}</span>
+                    <span className="max-w-[165px] sm:max-w-[200px] truncate">{m.id}</span>
                     {copiedId === m.id ? (
                       <Check className="h-3 w-3 text-emerald-600" />
                     ) : (
@@ -239,7 +241,7 @@ export default function ModelsPage() {
 
                   <Link
                     href={`/playground?model=${encodeURIComponent(m.id)}`}
-                    className="pill-solid inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-[11px] font-semibold"
+                    className="pill-solid inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11px] font-semibold"
                   >
                     Try Now
                     <ArrowRight className="h-3 w-3" />

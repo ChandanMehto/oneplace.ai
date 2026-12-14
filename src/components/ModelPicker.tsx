@@ -94,7 +94,7 @@ export function ModelPicker({
         {selected ? (
           <>
             <AiVendorLogo vendor={selected.vendor} modelId={selected.id} size="sm" />
-            <span className="max-w-[140px] sm:max-w-[190px] truncate font-semibold">
+            <span className="max-w-[120px] sm:max-w-[190px] truncate font-semibold">
               {selected.name}
             </span>
             <span
@@ -120,7 +120,12 @@ export function ModelPicker({
       </button>
 
       {open && (
-        <div className="animate-scale-in absolute left-0 top-full z-[100] mt-2 w-[330px] sm:w-[410px] overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-white shadow-[0_24px_60px_-12px_rgba(15,23,42,0.28)] dark:bg-[#11131d] dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.75)]">
+        <>
+          <div
+            className="fixed inset-0 z-[90] bg-black/25 backdrop-blur-[1px] sm:hidden"
+            onClick={() => setOpen(false)}
+          />
+          <div className="animate-scale-in fixed inset-x-3 top-20 z-[100] flex max-h-[76dvh] flex-col overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-white shadow-[0_24px_60px_-12px_rgba(15,23,42,0.28)] dark:bg-[#11131d] dark:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.75)] sm:inset-x-auto sm:absolute sm:left-0 sm:top-full sm:mt-2 sm:max-h-none sm:w-[410px]">
           <div className="border-b border-[var(--border)] p-3">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
@@ -134,7 +139,7 @@ export function ModelPicker({
               />
             </div>
 
-            <div className="mt-2.5 flex items-center gap-1 text-[11px]">
+            <div className="no-scrollbar mt-2.5 flex items-center gap-1 overflow-x-auto text-[11px]">
               {[
                 { id: "all" as const, label: `All (${models.length})` },
                 { id: "free" as const, label: `Free (${freeCount})` },
@@ -145,7 +150,7 @@ export function ModelPicker({
                   key={t.id}
                   type="button"
                   onClick={() => setTab(t.id)}
-                  className={`rounded-full px-2.5 py-1 font-medium transition-colors ${
+                  className={`whitespace-nowrap shrink-0 rounded-full px-2.5 py-1 font-medium transition-colors ${
                     tab === t.id
                       ? "bg-[var(--pill-bg)] text-[var(--pill-text)]"
                       : "text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
@@ -157,7 +162,7 @@ export function ModelPicker({
             </div>
           </div>
 
-          <div className="max-h-80 overflow-y-auto p-1.5">
+          <div className="flex-1 overflow-y-auto p-1.5 sm:max-h-80 sm:flex-none">
             {filtered.length === 0 ? (
               <div className="py-8 text-center text-xs text-[var(--text-muted)]">
                 No matching models found.
@@ -226,6 +231,7 @@ export function ModelPicker({
             )}
           </div>
         </div>
+        </>
       )}
     </div>
   );

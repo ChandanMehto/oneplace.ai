@@ -145,7 +145,7 @@ export async function createCashfreeOrder(params: {
     order_currency: "INR",
     customer_details: {
       customer_id: params.user.id.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 48),
-      customer_name: params.user.name.slice(0, 80) || "OmniModel User",
+      customer_name: params.user.name.slice(0, 80) || "OnePlace User",
       customer_email: params.user.email,
       customer_phone: phone,
     },

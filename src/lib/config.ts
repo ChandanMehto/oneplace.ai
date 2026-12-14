@@ -1,4 +1,4 @@
-export const PLATFORM_NAME = "OmniModel";
+export const PLATFORM_NAME = "OnePlace";
 export const PLATFORM_TAGLINE = "One Platform & Unified API for Every Free and Paid AI Model";
 export const API_KEY_PREFIX = "om_live_";
 

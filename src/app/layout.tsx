@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/components/AppProvider";
@@ -25,9 +25,15 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "OmniModel — Every Free & Paid AI Model in One Place",
+  title: "OnePlace — Every Free & Paid AI Model in One Place",
   description:
-    "Futuristic unified AI playground and OpenAI/Anthropic-compatible gateway. 1M free tokens monthly plus instant micro top-ups from $0.99 / ₹85.",
+    "OnePlace is a unified AI playground and OpenAI/Anthropic-compatible gateway. 1M free tokens monthly plus instant micro top-ups from ₹85 / $0.99.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

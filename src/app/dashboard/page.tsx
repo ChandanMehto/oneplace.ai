@@ -184,7 +184,7 @@ print(client.models.list())`,
         </div>
         <a
           href="/api/usage/export"
-          className="pill-outline inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
+          className="pill-outline inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold"
         >
           <Download className="h-4 w-4" />
           Export Usage CSV
@@ -214,19 +214,19 @@ print(client.models.list())`,
 
       {/* API Keys + Integration Guide */}
       <div className="mt-8 grid gap-6 lg:grid-cols-12">
-        <div className="surface-card rounded-2xl p-6 lg:col-span-7">
+        <div className="surface-card rounded-2xl p-4 sm:p-6 lg:col-span-7">
           <div className="flex items-center gap-2 font-semibold">
             <KeyRound className="h-4 w-4 text-indigo-400" />
             API Keys ({keys.length}/20)
           </div>
 
-          <form onSubmit={(e) => void createKey(e)} className="mt-4 flex flex-wrap gap-2">
+          <form onSubmit={(e) => void createKey(e)} className="mt-4 flex flex-col sm:flex-row flex-wrap gap-2">
             <input
               type="text"
               value={keyName}
               onChange={(e) => setKeyName(e.target.value)}
               placeholder="Key name (e.g. Cursor IDE)"
-              className="flex-1 min-w-[160px] rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs outline-none focus:border-indigo-500"
+              className="flex-1 min-w-0 sm:min-w-[160px] rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs outline-none focus:border-indigo-500"
             />
             <input
               type="number"
@@ -235,11 +235,11 @@ print(client.models.list())`,
               value={spendLimitUsd}
               onChange={(e) => setSpendLimitUsd(e.target.value)}
               placeholder="Cap $ (optional)"
-              className="w-32 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs outline-none focus:border-indigo-500"
+              className="w-full sm:w-32 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs outline-none focus:border-indigo-500"
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+              className="inline-flex items-center justify-center gap-1 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
             >
               <Plus className="h-3.5 w-3.5" />
               Create Key
@@ -317,13 +317,13 @@ print(client.models.list())`,
         </div>
 
         {/* Coding Tools Integration */}
-        <div className="surface-card rounded-2xl p-6 lg:col-span-5">
-          <div className="flex items-center justify-between">
+        <div className="surface-card rounded-2xl p-4 sm:p-6 lg:col-span-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 font-semibold">
               <Terminal className="h-4 w-4 text-emerald-400" />
               Connect Coding Agents
             </div>
-            <div className="flex gap-1 rounded-lg bg-black/30 p-0.5 text-[11px]">
+            <div className="no-scrollbar flex max-w-full gap-1 overflow-x-auto rounded-lg bg-black/30 p-0.5 text-[11px]">
               {(["cursor", "claudecode", "python"] as const).map((t) => (
                 <button
                   key={t}
@@ -375,38 +375,38 @@ print(client.models.list())`,
           Recent Request Logs
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full min-w-[640px] text-left text-xs">
             <thead className="border-b border-[var(--border)] text-[var(--text-muted)]">
               <tr>
-                <th className="px-4 py-2.5">Model</th>
-                <th className="px-4 py-2.5">Source</th>
-                <th className="px-4 py-2.5">Tokens (In / Out)</th>
-                <th className="px-4 py-2.5">Billing</th>
-                <th className="px-4 py-2.5">Latency</th>
-                <th className="px-4 py-2.5">Time</th>
+                <th className="whitespace-nowrap px-4 py-2.5">Model</th>
+                <th className="whitespace-nowrap px-4 py-2.5">Source</th>
+                <th className="whitespace-nowrap px-4 py-2.5">Tokens (In / Out)</th>
+                <th className="whitespace-nowrap px-4 py-2.5">Billing</th>
+                <th className="whitespace-nowrap px-4 py-2.5">Latency</th>
+                <th className="whitespace-nowrap px-4 py-2.5">Time</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border)]">
               {(usage?.logs || []).map((log) => (
                 <tr key={log.id} className="hover:bg-white/[0.02]">
-                  <td className="px-4 py-2.5 font-mono">{log.model_id}</td>
-                  <td className="px-4 py-2.5 capitalize">{log.source}</td>
-                  <td className="px-4 py-2.5">
+                  <td className="whitespace-nowrap px-4 py-2.5 font-mono">{log.model_id}</td>
+                  <td className="whitespace-nowrap px-4 py-2.5 capitalize">{log.source}</td>
+                  <td className="whitespace-nowrap px-4 py-2.5">
                     {formatNumber(log.prompt_tokens)} / {formatNumber(log.completion_tokens)}
                   </td>
-                  <td className="px-4 py-2.5">
+                  <td className="whitespace-nowrap px-4 py-2.5">
                     {log.billed_mode === "free_quota" ? (
-                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] text-emerald-400">
+                      <span className="whitespace-nowrap rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] text-emerald-400">
                         Free Quota
                       </span>
                     ) : (
-                      <span className="font-medium">
+                      <span className="whitespace-nowrap font-medium">
                         {formatMoneyFromMicros(log.cost_micros, currency)}
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-2.5 text-[var(--text-muted)]">{log.latency_ms} ms</td>
-                  <td className="px-4 py-2.5 text-[var(--text-muted)]">
+                  <td className="whitespace-nowrap px-4 py-2.5 text-[var(--text-muted)]">{log.latency_ms} ms</td>
+                  <td className="whitespace-nowrap px-4 py-2.5 text-[var(--text-muted)]">
                     {new Date(log.created_at).toLocaleTimeString()}
                   </td>
                 </tr>

@@ -70,7 +70,7 @@ print(res.choices[0].message.content)`,
 
 const client = new OpenAI({
   baseURL: "http://localhost:3000/v1",
-  apiKey: process.env.OMNIMODEL_API_KEY,
+  apiKey: process.env.ONEPLACE_API_KEY,
 });
 
 const res = await client.chat.completions.create({
@@ -87,13 +87,13 @@ console.log(res.choices[0].message.content);`,
   return (
     <div className="flex flex-col">
       {/* Centered Minimalist Editorial Hero */}
-      <section className="relative pt-14 pb-6 sm:pt-20">
+      <section className="relative pt-10 pb-4 sm:pt-20 sm:pb-6">
         <div className="animate-fade-up mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <p className="font-editorial italic text-xl sm:text-2xl text-[var(--text-muted)]">
+          <p className="font-editorial italic text-lg sm:text-2xl text-[var(--text-muted)]">
             Every AI Model, in Perfect Rhythm.
           </p>
 
-          <h1 className="mt-3 text-5xl font-bold tracking-[-0.04em] leading-[0.98] sm:text-7xl">
+          <h1 className="mt-3 text-[2.6rem] font-bold tracking-[-0.04em] leading-[0.98] sm:text-6xl lg:text-7xl">
             Prompt Smarter,
             <br />
             Pay Smaller
@@ -105,39 +105,39 @@ console.log(res.choices[0].message.content);`,
             or top up from $0.99 (₹85) anytime.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-7 flex flex-col items-stretch justify-center gap-2.5 sm:mt-8 sm:flex-row sm:items-center sm:gap-3">
             {user ? (
               <Link
                 href="/playground"
-                className="pill-outline inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-semibold uppercase tracking-wider"
+                className="pill-outline inline-flex w-full sm:w-auto items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-2.5 text-xs font-semibold uppercase tracking-wider"
               >
                 Open Playground
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
               </Link>
             ) : (
               <button
                 type="button"
                 onClick={() => setAuthOpen(true)}
-                className="pill-outline inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-semibold uppercase tracking-wider"
+                className="pill-outline inline-flex w-full sm:w-auto items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-2.5 text-xs font-semibold uppercase tracking-wider"
               >
                 Try It For Free
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
               </button>
             )}
 
             <button
               type="button"
               onClick={() => setTopupOpen(true)}
-              className="pill-solid inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-semibold uppercase tracking-wider"
+              className="pill-solid inline-flex w-full sm:w-auto items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-2.5 text-xs font-semibold uppercase tracking-wider"
             >
               Top Up {currency === "INR" ? "₹85" : "$0.99"}
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
             </button>
           </div>
         </div>
 
         {/* Radiant Peach -> Rose Magenta -> Violet Aura + Floating Futuristic Device */}
-        <div className="relative mt-10 flex min-h-[430px] items-center justify-center overflow-hidden px-4 py-10 sm:min-h-[490px]">
+        <div className="relative mt-8 flex min-h-[410px] items-center justify-center overflow-hidden px-4 py-8 sm:mt-10 sm:min-h-[490px] sm:py-10">
           <div className="hero-aurora animate-aurora pointer-events-none absolute inset-x-0 top-1/2 mx-auto h-[380px] max-w-5xl -translate-y-1/2 rounded-full" />
 
           {/* Left Floating Glass Metric Card */}
@@ -163,7 +163,7 @@ console.log(res.choices[0].message.content);`,
           </div>
 
           {/* Futuristic Tilted Phone Mockup */}
-          <div className="animate-float-slow relative z-10 w-[290px] sm:w-[320px] rotate-[-4deg] transition-transform duration-500 hover:rotate-0">
+          <div className="animate-float-slow relative z-10 w-[272px] sm:w-[320px] rotate-[-3deg] sm:rotate-[-4deg] transition-transform duration-500 hover:rotate-0">
             <div className="rounded-[44px] border-[6px] border-zinc-900 bg-zinc-950 p-2 shadow-[0_32px_90px_-16px_rgba(168,30,142,0.45)] ring-1 ring-white/25">
               {/* Screen */}
               <div className="relative flex h-[430px] flex-col justify-between overflow-hidden rounded-[36px] bg-gradient-to-b from-amber-100 via-rose-200 to-zinc-950 p-4 text-zinc-900">
@@ -227,10 +227,30 @@ console.log(res.choices[0].message.content);`,
             </div>
           </div>
         </div>
+
+        {/* Mobile/Tablet Quick Stat Cards (shown below hero device on < lg) */}
+        <div className="mx-auto mt-2 grid max-w-md grid-cols-2 gap-2.5 px-4 lg:hidden">
+          <div className="surface-card rounded-2xl p-3.5 text-left">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              Free Monthly Pool
+            </span>
+            <div className="mt-0.5 text-sm font-bold sm:text-base">1M tokens</div>
+            <div className="text-[10px] text-emerald-600 dark:text-emerald-400">$0.00 / mo</div>
+          </div>
+          <div className="surface-card rounded-2xl p-3.5 text-left">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              Micro Recharge
+            </span>
+            <div className="mt-0.5 text-sm font-bold sm:text-base">
+              From {currency === "INR" ? "₹85" : "$0.99"}
+            </div>
+            <div className="text-[10px] text-[var(--text-muted)]">UPI • Card • Zero lock-in</div>
+          </div>
+        </div>
       </section>
 
       {/* Asymmetrical Editorial Statement + 3-Column Feature Strip (Matching Reference) */}
-      <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+      <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-24">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
             <h2 className="text-4xl font-bold tracking-[-0.035em] leading-[1.05] sm:text-5xl">
@@ -278,7 +298,7 @@ console.log(res.choices[0].message.content);`,
       {/* Clean Model Directory Preview */}
       <section className="border-t border-[var(--border)] bg-[var(--bg-elevated)] py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <span className="font-editorial italic text-lg text-[var(--text-muted)]">
                 Curated Catalog
@@ -288,13 +308,13 @@ console.log(res.choices[0].message.content);`,
               </h2>
             </div>
 
-            <div className="flex gap-1 rounded-full border border-[var(--border)] bg-[var(--bg)] p-1 text-xs">
+            <div className="no-scrollbar flex max-w-full gap-1 overflow-x-auto rounded-full border border-[var(--border)] bg-[var(--bg)] p-1 text-xs">
               {(["all", "free", "paid"] as const).map((tab) => (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => setSelectedTab(tab)}
-                  className={`rounded-full px-3.5 py-1.5 font-medium capitalize transition-colors ${
+                  className={`whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 font-medium capitalize transition-colors ${
                     selectedTab === tab
                       ? "bg-[var(--pill-bg)] text-[var(--pill-text)]"
                       : "text-[var(--text-muted)] hover:text-[var(--text)]"
@@ -426,7 +446,7 @@ console.log(res.choices[0].message.content);`,
 
         {/* Minimalist Developer Gateway Strip */}
         <div className="surface-card mt-14 overflow-hidden rounded-3xl">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-6 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3.5 sm:px-6 sm:py-4">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider">
               <Code2 className="h-4 w-4 text-fuchsia-500" />
               <span>Drop-In OpenAI & Anthropic API</span>
@@ -448,7 +468,7 @@ console.log(res.choices[0].message.content);`,
               ))}
             </div>
           </div>
-          <pre className="overflow-x-auto bg-zinc-950 p-6 font-mono text-xs leading-relaxed text-zinc-100">
+          <pre className="overflow-x-auto bg-zinc-950 p-4 sm:p-6 font-mono text-[11px] sm:text-xs leading-relaxed text-zinc-100">
             <code>{codeSnippets[codeTab]}</code>
           </pre>
         </div>
@@ -456,15 +476,15 @@ console.log(res.choices[0].message.content);`,
 
       {/* Luminous Gradient Footer Aura (Matching Reference Bottom Bar) */}
       <footer className="relative overflow-hidden border-t border-[var(--border)]">
-        <div className="footer-aurora px-4 py-10 text-white sm:px-6">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
+        <div className="footer-aurora px-4 py-8 text-white sm:px-6 sm:py-10">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
             <div>
-              <div className="text-lg font-bold tracking-tight">OmniModel</div>
+              <div className="text-lg font-bold tracking-tight">OnePlace</div>
               <p className="text-xs text-white/85">
                 Every free & paid AI model behind one futuristic studio and unified API.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-5 text-xs font-medium">
+            <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-5 text-xs font-medium">
               <Link href="/playground" className="hover:underline">
                 Playground
               </Link>

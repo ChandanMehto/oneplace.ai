@@ -254,7 +254,7 @@ export async function POST(req: Request) {
         completion_tokens: completionTokens,
         total_tokens: promptTokens + completionTokens,
       },
-      omnimodel_billing: {
+      oneplace_billing: {
         mode: billing.billedMode,
         cost_usd: billing.costMicros / 1_000_000,
       },

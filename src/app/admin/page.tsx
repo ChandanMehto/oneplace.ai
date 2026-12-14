@@ -267,7 +267,7 @@ export default function AdminPage() {
               type="button"
               disabled={syncing}
               onClick={() => void syncOpenRouter()}
-              className="pill-solid inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-wider disabled:opacity-50"
+              className="pill-solid inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-wider disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
               {syncing ? "Syncing..." : "Sync All OpenRouter Models"}
@@ -305,7 +305,7 @@ export default function AdminPage() {
         </div>
 
         {/* Upstream Provider Keys */}
-        <div className="surface-card mt-8 rounded-3xl p-6">
+        <div className="surface-card mt-8 rounded-3xl p-4 sm:p-6">
           <div className="flex items-center gap-2 font-semibold">
             <KeyRound className="h-4 w-4 text-fuchsia-500" />
             Upstream AI Provider Keys
@@ -331,7 +331,7 @@ export default function AdminPage() {
                     </span>
                   </div>
                   <div className="mt-1 font-mono text-[10px] text-[var(--text-muted)]">{p.base_url}</div>
-                  <div className="mt-3 flex gap-2">
+                  <div className="mt-3 flex flex-wrap sm:flex-nowrap gap-2">
                     <input
                       type="password"
                       value={keyDrafts[p.provider] ?? ""}
@@ -339,7 +339,7 @@ export default function AdminPage() {
                         setKeyDrafts((prev) => ({ ...prev, [p.provider]: e.target.value }))
                       }
                       placeholder={p.has_key ? "Paste new key to replace..." : "Paste API key..."}
-                      className="flex-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs outline-none focus:border-[var(--border-strong)]"
+                      className="min-w-0 w-full sm:w-auto flex-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs outline-none focus:border-[var(--border-strong)]"
                     />
                     <button
                       type="button"
@@ -381,7 +381,7 @@ export default function AdminPage() {
               <Server className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               Model Catalog Management ({filteredModels.length} / {models.length})
             </div>
-            <div className="relative w-64">
+            <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 type="text"
@@ -393,15 +393,15 @@ export default function AdminPage() {
             </div>
           </div>
           <div className="max-h-[420px] overflow-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[680px] text-left text-xs">
               <thead className="sticky top-0 border-b border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--text-muted)]">
                 <tr>
-                  <th className="px-4 py-2.5">Model</th>
-                  <th className="px-4 py-2.5">Vendor</th>
-                  <th className="px-4 py-2.5">Upstream</th>
-                  <th className="px-4 py-2.5">In / Out ($/1M)</th>
-                  <th className="px-4 py-2.5">Tier</th>
-                  <th className="px-4 py-2.5">Status</th>
+                  <th className="whitespace-nowrap px-4 py-2.5">Model</th>
+                  <th className="whitespace-nowrap px-4 py-2.5">Vendor</th>
+                  <th className="whitespace-nowrap px-4 py-2.5">Upstream</th>
+                  <th className="whitespace-nowrap px-4 py-2.5">In / Out ($/1M)</th>
+                  <th className="whitespace-nowrap px-4 py-2.5">Tier</th>
+                  <th className="whitespace-nowrap px-4 py-2.5">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
@@ -460,14 +460,14 @@ export default function AdminPage() {
             Users & Wallet Grants
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[620px] text-left text-xs">
               <thead className="border-b border-[var(--border)] text-[var(--text-muted)]">
                 <tr>
-                  <th className="px-4 py-2.5">User</th>
-                  <th className="px-4 py-2.5">Role</th>
-                  <th className="px-4 py-2.5">Wallet Balance</th>
-                  <th className="px-4 py-2.5">Free Tokens Used (Mo)</th>
-                  <th className="px-4 py-2.5">Quick Grant</th>
+                  <th className="whitespace-nowrap px-4 py-2.5">User</th>
+                  <th className="whitespace-nowrap px-4 py-2.5">Role</th>
+                  <th className="whitespace-nowrap px-4 py-2.5">Wallet Balance</th>
+                  <th className="whitespace-nowrap px-4 py-2.5">Free Tokens Used (Mo)</th>
+                  <th className="whitespace-nowrap px-4 py-2.5">Quick Grant</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
@@ -486,7 +486,7 @@ export default function AdminPage() {
                       <button
                         type="button"
                         onClick={() => void grantCredit(u.id, 1)}
-                        className="inline-flex items-center gap-1 rounded-full border border-emerald-600/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20"
+                        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-emerald-600/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20"
                       >
                         <Coins className="h-3 w-3" />
                         +$1.00 Credit

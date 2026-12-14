@@ -19,6 +19,7 @@ import {
   Sparkles,
   Square,
   Trash2,
+  X,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import { AiVendorLogo } from "@/components/AiVendorLogo";
@@ -76,6 +77,7 @@ function PlaygroundContent() {
   } | null>(null);
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [conversations, setConversations] = useState<ConversationItem[]>([]);
   const [activeConvId, setActiveConvId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMsg[]>([]);
@@ -208,6 +210,7 @@ function PlaygroundContent() {
       setMessages(data.messages);
       setQuotaError(null);
       setCompareOutput(null);
+      setMobileDrawerOpen(false);
     }
   }
 
@@ -225,6 +228,7 @@ function PlaygroundContent() {
     setMessages([]);
     setCompareOutput(null);
     setQuotaError(null);
+    setMobileDrawerOpen(false);
   }
 
   function stopStreaming() {
@@ -531,141 +535,184 @@ function PlaygroundContent() {
     ? Math.min(100, Math.round((user.free_tokens_used_month / FREE_MONTHLY_TOKENS) * 100))
     : 0;
 
+  const sidebarInner = (
+    <>
+      <div className="flex shrink-0 items-center gap-2">
+        <button
+          type="button"
+          onClick={startNewChat}
+          className="pill-solid flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-xs font-semibold uppercase tracking-wider"
+        >
+          <Plus className="h-4 w-4" />
+          New Chat
+        </button>
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(false)}
+          className="hidden lg:inline-flex rounded-full border border-[var(--border)] p-2 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
+          title="Collapse sidebar"
+        >
+          <PanelLeftClose className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileDrawerOpen(false)}
+          className="inline-flex lg:hidden rounded-full border border-[var(--border)] p-2 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
+          aria-label="Close drawer"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto pr-1">
+        {user ? (
+          <div className="shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)] p-3.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-[var(--text-muted)]">Prepaid Wallet</span>
+              <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                {formatMoneyFromMicros(user.wallet_balance_micros, currency)}
+              </span>
+            </div>
+            <div className="mt-2.5 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+              <span>Free Monthly Pool</span>
+              <span>{freePct}% used</span>
+            </div>
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-fuchsia-500 via-rose-500 to-orange-400 transition-all duration-500"
+                style={{ width: `${freePct}%` }}
+              />
+            </div>
+            <div className="mt-1.5 text-[10px] text-[var(--text-muted)]">
+              {formatNumber(Math.max(0, FREE_MONTHLY_TOKENS - user.free_tokens_used_month))} tokens left
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileDrawerOpen(false);
+                setTopupOpen(true);
+              }}
+              className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-500/10 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors"
+            >
+              <Coins className="h-3.5 w-3.5" />
+              Top Up from {currency === "INR" ? "₹85" : "$0.99"}
+            </button>
+          </div>
+        ) : (
+          <div className="shrink-0 rounded-2xl border border-fuchsia-500/30 bg-fuchsia-500/10 p-3.5 text-xs">
+            <p className="text-[var(--text-muted)]">
+              Sign in or click 1-Click Demo to chat with all {models.length || 390}+ free & paid models.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileDrawerOpen(false);
+                setAuthOpen(true);
+              }}
+              className="pill-solid mt-2.5 w-full rounded-full py-2 text-xs font-semibold uppercase tracking-wider"
+            >
+              Sign In / Demo
+            </button>
+          </div>
+        )}
+
+        <div className="mt-5 flex flex-col">
+          <div className="mb-2 flex shrink-0 items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <span>Recent Threads</span>
+            <span>{conversations.length}</span>
+          </div>
+          <div className="space-y-1 pr-1">
+            {conversations.length === 0 && (
+              <div className="rounded-xl border border-dashed border-[var(--border)] p-3 text-center text-xs text-[var(--text-muted)]">
+                Your threads appear here.
+              </div>
+            )}
+            {conversations.map((c) => {
+              const cModel = models.find((m) => m.id === c.model_id);
+              return (
+                <div
+                  key={c.id}
+                  className={`group flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs transition-colors ${
+                    activeConvId === c.id
+                      ? "bg-[var(--pill-bg)] text-[var(--pill-text)]"
+                      : "hover:bg-[var(--bg-subtle)] text-[var(--text-muted)]"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => void openConversation(c.id)}
+                    className="flex min-w-0 flex-1 items-center gap-2 text-left font-medium"
+                  >
+                    <AiVendorLogo
+                      vendor={cModel?.vendor || ""}
+                      modelId={c.model_id}
+                      size="sm"
+                    />
+                    <span className="truncate">{c.title}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void deleteConversation(c.id)}
+                    className="shrink-0 opacity-75 sm:opacity-0 sm:group-hover:opacity-100 hover:text-rose-500"
+                    title="Delete chat"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+
   return (
     <div className="relative flex flex-1 flex-col">
       {/* Ambient Futuristic Aurora */}
       <div className="hero-aurora animate-aurora pointer-events-none absolute inset-x-0 top-0 mx-auto h-64 max-w-5xl opacity-35" />
 
-      <div className="relative mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 px-3 py-4 sm:px-6 lg:flex-row lg:items-start">
-        {/* Static/Sticky Left Rail with Independent Scroll */}
+      {/* Mobile Slide-Over Drawer for Threads & Wallet */}
+      {mobileDrawerOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+            onClick={() => setMobileDrawerOpen(false)}
+          />
+          <aside className="animate-scale-in relative z-10 flex h-full w-[min(86vw,320px)] flex-col border-r border-[var(--border)] bg-[var(--bg)] p-4 shadow-2xl">
+            {sidebarInner}
+          </aside>
+        </div>
+      )}
+
+      <div className="relative mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-3 px-2 py-2 sm:gap-4 sm:px-6 sm:py-4 lg:flex-row lg:items-start">
+        {/* Static/Sticky Left Rail on Desktop */}
         {sidebarOpen && (
-          <aside className="surface-card animate-fade-up sticky top-[4.5rem] z-20 flex w-full flex-col rounded-3xl p-4 shadow-sm lg:top-[5rem] lg:h-[calc(100vh-6rem)] lg:w-72 lg:shrink-0 lg:overflow-hidden">
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={startNewChat}
-                className="pill-solid flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-xs font-semibold uppercase tracking-wider"
-              >
-                <Plus className="h-4 w-4" />
-                New Chat
-              </button>
-              <button
-                type="button"
-                onClick={() => setSidebarOpen(false)}
-                className="hidden lg:inline-flex rounded-full border border-[var(--border)] p-2 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
-                title="Collapse sidebar"
-              >
-                <PanelLeftClose className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto pr-1">
-              {user ? (
-                <div className="shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)] p-3.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-[var(--text-muted)]">Prepaid Wallet</span>
-                    <span className="font-bold text-emerald-700 dark:text-emerald-400">
-                      {formatMoneyFromMicros(user.wallet_balance_micros, currency)}
-                    </span>
-                  </div>
-                  <div className="mt-2.5 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-                    <span>Free Monthly Pool</span>
-                    <span>{freePct}% used</span>
-                  </div>
-                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-fuchsia-500 via-rose-500 to-orange-400 transition-all duration-500"
-                      style={{ width: `${freePct}%` }}
-                    />
-                  </div>
-                  <div className="mt-1.5 text-[10px] text-[var(--text-muted)]">
-                    {formatNumber(Math.max(0, FREE_MONTHLY_TOKENS - user.free_tokens_used_month))} tokens left
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setTopupOpen(true)}
-                    className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-500/10 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors"
-                  >
-                    <Coins className="h-3.5 w-3.5" />
-                    Top Up from {currency === "INR" ? "₹85" : "$0.99"}
-                  </button>
-                </div>
-              ) : (
-                <div className="shrink-0 rounded-2xl border border-fuchsia-500/30 bg-fuchsia-500/10 p-3.5 text-xs">
-                  <p className="text-[var(--text-muted)]">
-                    Sign in or click 1-Click Demo to chat with all {models.length || 390}+ free & paid models.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setAuthOpen(true)}
-                    className="pill-solid mt-2.5 w-full rounded-full py-2 text-xs font-semibold uppercase tracking-wider"
-                  >
-                    Sign In / Demo
-                  </button>
-                </div>
-              )}
-
-              <div className="mt-5 flex flex-col">
-                <div className="mb-2 flex shrink-0 items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                  <span>Recent Threads</span>
-                  <span>{conversations.length}</span>
-                </div>
-                <div className="max-h-56 space-y-1 overflow-y-auto pr-1 lg:max-h-none">
-                  {conversations.length === 0 && (
-                    <div className="rounded-xl border border-dashed border-[var(--border)] p-3 text-center text-xs text-[var(--text-muted)]">
-                      Your threads appear here.
-                    </div>
-                  )}
-                  {conversations.map((c) => {
-                    const cModel = models.find((m) => m.id === c.model_id);
-                    return (
-                      <div
-                        key={c.id}
-                        className={`group flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs transition-colors ${
-                          activeConvId === c.id
-                            ? "bg-[var(--pill-bg)] text-[var(--pill-text)]"
-                            : "hover:bg-[var(--bg-subtle)] text-[var(--text-muted)]"
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => void openConversation(c.id)}
-                          className="flex min-w-0 flex-1 items-center gap-2 text-left font-medium"
-                        >
-                          <AiVendorLogo
-                            vendor={cModel?.vendor || ""}
-                            modelId={c.model_id}
-                            size="sm"
-                          />
-                          <span className="truncate">{c.title}</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void deleteConversation(c.id)}
-                          className="shrink-0 opacity-0 group-hover:opacity-100 hover:text-rose-500"
-                          title="Delete chat"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
+          <aside className="surface-card animate-fade-up hidden lg:flex lg:sticky lg:top-[5rem] lg:z-20 lg:h-[calc(100dvh-6rem)] lg:w-72 lg:shrink-0 lg:flex-col lg:overflow-hidden rounded-3xl p-4 shadow-sm">
+            {sidebarInner}
           </aside>
         )}
 
         {/* Futuristic Chat Studio Canvas */}
-        <div className="surface-card flex min-h-[75vh] flex-1 flex-col overflow-hidden rounded-[28px] shadow-xl lg:h-[calc(100vh-6rem)] lg:min-h-0">
+        <div className="surface-card flex min-h-[calc(100dvh-7.25rem)] flex-1 flex-col overflow-hidden rounded-2xl shadow-xl sm:min-h-[75dvh] sm:rounded-[28px] lg:h-[calc(100dvh-6rem)] lg:min-h-0">
           {/* Top Glass Command Bar (z-30 keeps ModelPicker dropdown cleanly above chat canvas) */}
-          <div className="relative z-30 flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border)] bg-[var(--bg)]/85 px-4 py-3 backdrop-blur-md">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="relative z-30 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--bg)]/85 px-2.5 py-2.5 backdrop-blur-md sm:px-4 sm:py-3">
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(true)}
+                className="inline-flex lg:hidden items-center justify-center rounded-full border border-[var(--border)] p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
+                title="Open chats & wallet"
+                aria-label="Open chats & wallet"
+              >
+                <PanelLeftOpen className="h-4 w-4" />
+              </button>
+
               {!sidebarOpen && (
                 <button
                   type="button"
                   onClick={() => setSidebarOpen(true)}
-                  className="rounded-full border border-[var(--border)] p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
+                  className="hidden lg:inline-flex rounded-full border border-[var(--border)] p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
                   title="Expand sidebar"
                 >
                   <PanelLeftOpen className="h-4 w-4" />
@@ -678,9 +725,19 @@ function PlaygroundContent() {
                 onChange={(id) => setSelectedModel(id)}
               />
 
+              <button
+                type="button"
+                onClick={startNewChat}
+                className="inline-flex lg:hidden items-center justify-center rounded-full border border-[var(--border)] p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
+                title="New Chat"
+                aria-label="New Chat"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+
               {compareMode && engine === "openrouter" && (
                 <>
-                  <span className="font-editorial italic text-sm text-[var(--text-muted)]">vs</span>
+                  <span className="font-editorial italic text-xs sm:text-sm text-[var(--text-muted)]">vs</span>
                   <ModelPicker
                     models={displayedModels}
                     value={compareModel}
@@ -691,13 +748,13 @@ function PlaygroundContent() {
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex w-full items-center justify-between gap-1.5 sm:w-auto sm:justify-end sm:gap-2">
               {/* Engine Switcher: OpenRouter Server Gateway vs Puter.js Free Browser AI */}
-              <div className="flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-[11px]">
+              <div className="flex shrink-0 rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-[10px] sm:text-[11px]">
                 <button
                   type="button"
                   onClick={() => void switchEngine("openrouter")}
-                  className={`rounded-full px-2.5 py-1 font-semibold transition-colors ${
+                  className={`whitespace-nowrap rounded-full px-2 py-1 sm:px-2.5 font-semibold transition-colors ${
                     engine === "openrouter"
                       ? "bg-[var(--pill-bg)] text-[var(--pill-text)]"
                       : "text-[var(--text-muted)] hover:text-[var(--text)]"
@@ -708,7 +765,7 @@ function PlaygroundContent() {
                 <button
                   type="button"
                   onClick={() => void switchEngine("puter")}
-                  className={`rounded-full px-2.5 py-1 font-semibold transition-colors ${
+                  className={`whitespace-nowrap rounded-full px-2 py-1 sm:px-2.5 font-semibold transition-colors ${
                     engine === "puter"
                       ? "bg-[var(--pill-bg)] text-[var(--pill-text)]"
                       : "text-[var(--text-muted)] hover:text-[var(--text)]"
@@ -718,73 +775,80 @@ function PlaygroundContent() {
                 </button>
               </div>
 
-              {engine === "openrouter" && activeModelObj && (
+              <div className="flex shrink-0 items-center gap-1.5">
+                {engine === "openrouter" && activeModelObj && (
+                  <button
+                    type="button"
+                    onClick={() => setShowKeyBox((v) => !v)}
+                    title={
+                      activeModelObj.routing_mode === "configured"
+                        ? `Routing via ${activeModelObj.routing_provider} (${activeModelObj.target_model_id})`
+                        : "Click to connect your OpenRouter API key"
+                    }
+                    className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 md:px-3 md:py-1 text-[11px] font-medium transition-colors ${
+                      activeModelObj.routing_mode === "configured"
+                        ? "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                        : activeModelObj.routing_mode === "public_relay"
+                          ? "border-sky-600/30 bg-sky-500/10 text-sky-700 dark:text-sky-300"
+                          : "border-amber-600/40 bg-amber-500/15 text-amber-800 dark:text-amber-300"
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                        activeModelObj.routing_mode === "configured"
+                          ? "bg-emerald-500"
+                          : activeModelObj.routing_mode === "public_relay"
+                            ? "bg-sky-500"
+                            : "bg-amber-500"
+                      }`}
+                    />
+                    <KeyRound className="h-3 w-3 shrink-0 md:hidden" />
+                    <span className="hidden md:inline">
+                      {activeModelObj.routing_mode === "configured"
+                        ? `Live: ${activeModelObj.routing_provider}`
+                        : activeModelObj.routing_mode === "public_relay"
+                          ? "Public ChatGPT Relay"
+                          : "Connect OpenRouter Key"}
+                    </span>
+                  </button>
+                )}
+
                 <button
                   type="button"
-                  onClick={() => setShowKeyBox((v) => !v)}
-                  title={
-                    activeModelObj.routing_mode === "configured"
-                      ? `Routing via ${activeModelObj.routing_provider} (${activeModelObj.target_model_id})`
-                      : "Click to connect your OpenRouter API key"
-                  }
-                  className={`hidden md:inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition-colors ${
-                    activeModelObj.routing_mode === "configured"
-                      ? "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                      : activeModelObj.routing_mode === "public_relay"
-                        ? "border-sky-600/30 bg-sky-500/10 text-sky-700 dark:text-sky-300"
-                        : "border-amber-600/40 bg-amber-500/15 text-amber-800 dark:text-amber-300"
+                  onClick={() => setCompareMode((v) => !v)}
+                  title="Compare two models side by side"
+                  className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 sm:px-3 text-xs font-medium transition-all ${
+                    compareMode
+                      ? "border-[var(--pill-bg)] bg-[var(--pill-bg)] text-[var(--pill-text)]"
+                      : "border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
                   }`}
                 >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      activeModelObj.routing_mode === "configured"
-                        ? "bg-emerald-500"
-                        : activeModelObj.routing_mode === "public_relay"
-                          ? "bg-sky-500"
-                          : "bg-amber-500"
-                    }`}
-                  />
-                  {activeModelObj.routing_mode === "configured"
-                    ? `Live: ${activeModelObj.routing_provider}`
-                    : activeModelObj.routing_mode === "public_relay"
-                      ? "Public ChatGPT Relay"
-                      : "Connect OpenRouter Key"}
+                  <Columns2 className="h-3.5 w-3.5 shrink-0" />
+                  <span className="hidden sm:inline">Compare</span>
                 </button>
-              )}
 
-              <button
-                type="button"
-                onClick={() => setCompareMode((v) => !v)}
-                className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
-                  compareMode
-                    ? "border-[var(--pill-bg)] bg-[var(--pill-bg)] text-[var(--pill-text)]"
-                    : "border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
-                }`}
-              >
-                <Columns2 className="h-3.5 w-3.5" />
-                Compare
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowSettings((v) => !v)}
-                className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
-                  showSettings
-                    ? "border-[var(--pill-bg)] bg-[var(--pill-bg)] text-[var(--pill-text)]"
-                    : "border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
-                }`}
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                Params
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setShowSettings((v) => !v)}
+                  title="System prompt & temperature"
+                  className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 sm:px-3 text-xs font-medium transition-all ${
+                    showSettings
+                      ? "border-[var(--pill-bg)] bg-[var(--pill-bg)] text-[var(--pill-text)]"
+                      : "border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                  }`}
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Params</span>
+                </button>
+              </div>
             </div>
           </div>
 
           {showKeyBox && (
-            <div className="animate-fade-up relative z-20 shrink-0 border-b border-[var(--border)] bg-[var(--bg-subtle)] px-5 py-3.5">
+            <div className="animate-fade-up relative z-20 shrink-0 border-b border-[var(--border)] bg-[var(--bg-subtle)] px-3 py-3 sm:px-5 sm:py-3.5">
               <form
                 onSubmit={(e) => void saveOpenRouterKey(e)}
-                className="flex flex-wrap items-center gap-2.5"
+                className="flex flex-wrap items-center gap-2 sm:gap-2.5"
               >
                 <div className="flex items-center gap-2 text-xs font-semibold">
                   <KeyRound className="h-4 w-4 text-fuchsia-500" />
@@ -795,7 +859,7 @@ function PlaygroundContent() {
                   value={orKeyInput}
                   onChange={(e) => setOrKeyInput(e.target.value)}
                   placeholder="Paste OpenRouter key (sk-or-v1-...) to run Claude, Gemini, DeepSeek, Grok, GPT live"
-                  className="min-w-[240px] flex-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-1.5 text-xs outline-none focus:border-[var(--border-strong)]"
+                  className="min-w-0 w-full sm:w-auto sm:min-w-[240px] flex-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-1.5 text-xs outline-none focus:border-[var(--border-strong)]"
                 />
                 <button
                   type="submit"
@@ -857,11 +921,11 @@ function PlaygroundContent() {
 
           {/* Chat Canvas */}
           <div
-            className={`relative z-10 flex-1 overflow-y-auto px-4 py-6 sm:px-6 ${
-              compareMode ? "grid gap-5 lg:grid-cols-2" : ""
+            className={`relative z-10 flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6 ${
+              compareMode ? "grid gap-4 lg:gap-5 lg:grid-cols-2" : ""
             }`}
           >
-            <div className={compareMode ? "space-y-4" : "mx-auto max-w-3xl space-y-5"}>
+            <div className={compareMode ? "min-w-0 space-y-4" : "mx-auto min-w-0 max-w-3xl space-y-4 sm:space-y-5"}>
               {messages.length === 0 && (
                 <div className="animate-fade-up flex min-h-[340px] flex-col items-center justify-center py-6 text-center">
                   <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--bg)] shadow-lg">
@@ -942,11 +1006,11 @@ function PlaygroundContent() {
                     }`}
                   >
                     {m.role === "user" ? (
-                      <div className="max-w-[85%] rounded-[22px] rounded-br-md bg-[var(--pill-bg)] px-4 py-3 text-sm text-[var(--pill-text)] shadow-sm">
-                        <div className="whitespace-pre-wrap leading-relaxed">{m.content}</div>
+                      <div className="max-w-[92%] sm:max-w-[85%] rounded-[20px] rounded-br-md bg-[var(--pill-bg)] px-3.5 py-2.5 sm:px-4 sm:py-3 text-sm text-[var(--pill-text)] shadow-sm">
+                        <div className="whitespace-pre-wrap break-words leading-relaxed">{m.content}</div>
                       </div>
                     ) : (
-                      <div className="w-full max-w-[92%] rounded-[24px] rounded-tl-md border border-[var(--border)] bg-[var(--bg)] p-4 shadow-sm">
+                      <div className="w-full min-w-0 max-w-full sm:max-w-[92%] rounded-[22px] sm:rounded-[24px] rounded-tl-md border border-[var(--border)] bg-[var(--bg)] p-3 sm:p-4 shadow-sm">
                         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
                           <div className="flex items-center gap-2">
                             <AiVendorLogo
@@ -1081,12 +1145,12 @@ function PlaygroundContent() {
                 <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                 <span>{quotaError}</span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {engine === "openrouter" && (
                   <button
                     type="button"
                     onClick={() => void switchEngine("puter")}
-                    className="pill-outline rounded-full px-3 py-1.5 font-semibold"
+                    className="pill-outline whitespace-nowrap rounded-full px-3 py-1.5 font-semibold"
                   >
                     Try via Puter.js Free
                   </button>
@@ -1094,14 +1158,14 @@ function PlaygroundContent() {
                 <button
                   type="button"
                   onClick={() => setShowKeyBox(true)}
-                  className="pill-outline rounded-full px-3 py-1.5 font-semibold"
+                  className="pill-outline whitespace-nowrap rounded-full px-3 py-1.5 font-semibold"
                 >
                   Connect OpenRouter Key
                 </button>
                 <button
                   type="button"
                   onClick={() => setTopupOpen(true)}
-                  className="pill-solid rounded-full px-3.5 py-1.5 font-semibold"
+                  className="pill-solid whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold"
                 >
                   Top Up from {currency === "INR" ? "₹85" : "$0.99"}
                 </button>
@@ -1110,10 +1174,10 @@ function PlaygroundContent() {
           )}
 
           {/* Floating Glass Command Dock */}
-          <form onSubmit={(e) => void sendMessage(e)} className="relative z-20 shrink-0 p-3 sm:p-4">
+          <form onSubmit={(e) => void sendMessage(e)} className="safe-bottom relative z-20 shrink-0 px-2.5 pt-2 sm:p-4">
             <div className="mx-auto max-w-3xl rounded-[26px] border border-[var(--border-strong)] bg-[var(--bg)] p-2 shadow-lg transition-shadow focus-within:shadow-xl">
               <textarea
-                rows={2}
+                rows={1}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => {
@@ -1122,8 +1186,8 @@ function PlaygroundContent() {
                     void sendMessage();
                   }
                 }}
-                placeholder={`Ask ${activeModelObj?.name || "any AI model"}... (Enter to send, Shift+Enter for newline)`}
-                className="w-full resize-none bg-transparent px-3 py-2 text-sm outline-none"
+                placeholder={`Ask ${activeModelObj?.name || "any AI model"}...`}
+                className="min-h-[44px] max-h-36 w-full resize-none bg-transparent px-3 py-2 text-sm outline-none sm:min-h-[56px]"
               />
 
               <div className="flex items-center justify-between gap-2 border-t border-[var(--border)] px-2 pt-2">

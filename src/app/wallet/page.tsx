@@ -300,7 +300,7 @@ function WalletContent() {
 
         {/* Recharge & Promo Grid */}
         <div className="mt-8 grid gap-6 lg:grid-cols-12">
-          <div className="surface-card rounded-3xl p-6 lg:col-span-7">
+          <div className="surface-card rounded-3xl p-4 sm:p-6 lg:col-span-7">
             <h2 className="text-lg font-bold tracking-tight">Choose a Recharge Pack or Custom Amount</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {RECHARGE_PACKS.map((pack) => {
@@ -352,7 +352,7 @@ function WalletContent() {
               </label>
               {useCustom && currency === "INR" && (
                 <div className="mt-3 space-y-2.5">
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     <span className="font-semibold">₹</span>
                     <input
                       type="number"
@@ -361,7 +361,7 @@ function WalletContent() {
                       step={1}
                       value={customInr}
                       onChange={(e) => setCustomInr(e.target.value)}
-                      className="w-40 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-sm outline-none"
+                      className="w-32 sm:w-40 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-sm outline-none"
                     />
                     <span className="text-xs text-[var(--text-muted)]">
                       ≈ ${(Number(customInr || 0) / USD_TO_INR).toFixed(2)} USD wallet credit
@@ -386,7 +386,7 @@ function WalletContent() {
                 </div>
               )}
               {useCustom && currency === "USD" && (
-                <div className="mt-3 flex items-center gap-3">
+                <div className="mt-3 flex flex-wrap items-center gap-2 sm:gap-3">
                   <span className="font-semibold">$</span>
                   <input
                     type="number"
@@ -395,7 +395,7 @@ function WalletContent() {
                     step={0.25}
                     value={customUsd}
                     onChange={(e) => setCustomUsd(e.target.value)}
-                    className="w-40 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-sm outline-none"
+                    className="w-32 sm:w-40 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-sm outline-none"
                   />
                   <span className="text-xs text-[var(--text-muted)]">
                     ≈ ₹{Math.round(Number(customUsd || 0) * USD_TO_INR)} INR
@@ -460,13 +460,13 @@ function WalletContent() {
                 Test codes: <code className="font-semibold text-emerald-700 dark:text-emerald-400">FREEMODEL</code> (+$1.00) or{" "}
                 <code className="font-semibold text-emerald-700 dark:text-emerald-400">TOPUP2X</code> (+$2.00)
               </p>
-              <form onSubmit={(e) => void redeemPromo(e)} className="mt-3 flex gap-2">
+              <form onSubmit={(e) => void redeemPromo(e)} className="mt-3 flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
                   value={promoCode}
                   onChange={(e) => setPromoCode(e.target.value)}
                   placeholder="Enter voucher code"
-                  className="flex-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-xs uppercase outline-none"
+                  className="min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-xs uppercase outline-none"
                 />
                 <button
                   type="submit"
@@ -485,37 +485,37 @@ function WalletContent() {
                   Cashfree Payment Orders
                 </div>
                 <div className="mt-3 max-h-52 space-y-2 overflow-y-auto pr-1">
-                  {orders.map((ord) => (
-                    <div
-                      key={ord.order_id}
-                      className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--border)] px-3 py-2 text-xs"
-                    >
-                      <div className="min-w-0">
-                        <div className="truncate font-medium">{ord.pack_name}</div>
-                        <div className="truncate font-mono text-[10px] text-[var(--text-muted)]">
-                          ₹{ord.pay_amount_inr} • {ord.order_id}
-                        </div>
+                {orders.map((ord) => (
+                  <div
+                    key={ord.order_id}
+                    className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--border)] px-3 py-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate font-medium">{ord.pack_name}</div>
+                      <div className="truncate font-mono text-[10px] text-[var(--text-muted)]">
+                        ₹{ord.pay_amount_inr} • {ord.order_id}
                       </div>
-                      {ord.status === "PAID" ? (
-                        <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
-                          PAID
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={verifyingOrder === ord.order_id}
-                          onClick={() => void verifyOrder(ord.order_id)}
-                          className="pill-outline inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold"
-                        >
-                          <RefreshCw
-                            className={`h-3 w-3 ${verifyingOrder === ord.order_id ? "animate-spin" : ""}`}
-                          />
-                          Verify
-                        </button>
-                      )}
                     </div>
-                  ))}
-                </div>
+                    {ord.status === "PAID" ? (
+                      <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+                        PAID
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={verifyingOrder === ord.order_id}
+                        onClick={() => void verifyOrder(ord.order_id)}
+                        className="pill-outline inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold"
+                      >
+                        <RefreshCw
+                          className={`h-3 w-3 ${verifyingOrder === ord.order_id ? "animate-spin" : ""}`}
+                        />
+                        Verify
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
               </div>
             )}
 
@@ -531,15 +531,15 @@ function WalletContent() {
                 {transactions.map((tx) => (
                   <div
                     key={tx.id}
-                    className="flex items-center justify-between rounded-2xl border border-[var(--border)] px-3 py-2.5 text-xs"
+                    className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--border)] px-3 py-2.5 text-xs"
                   >
-                    <div>
-                      <div className="font-medium">{tx.pack_name}</div>
-                      <div className="text-[11px] text-[var(--text-muted)]">
+                    <div className="min-w-0">
+                      <div className="truncate font-medium">{tx.pack_name}</div>
+                      <div className="truncate text-[11px] text-[var(--text-muted)]">
                         {tx.payment_method.toUpperCase()} • {tx.reference}
                       </div>
                     </div>
-                    <div className="text-right">
+                    <div className="shrink-0 text-right whitespace-nowrap">
                       <div className="font-semibold text-emerald-700 dark:text-emerald-400">
                         +{formatMoneyFromMicros(tx.amount_micros, currency)}
                       </div>

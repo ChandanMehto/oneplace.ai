@@ -61,7 +61,10 @@ export interface DbApiKey {
 }
 
 const DATA_DIR = path.join(process.cwd(), "data");
-const DB_PATH = path.join(DATA_DIR, "omnimodel.db");
+const NEW_DB_PATH = path.join(DATA_DIR, "oneplace.db");
+const LEGACY_DB_PATH = path.join(DATA_DIR, "omnimodel.db");
+const DB_PATH =
+  fs.existsSync(NEW_DB_PATH) || !fs.existsSync(LEGACY_DB_PATH) ? NEW_DB_PATH : LEGACY_DB_PATH;
 
 declare global {
   var __omniDb: DatabaseSync | undefined;
@@ -849,7 +852,7 @@ function seedDatabase(db: DatabaseSync): void {
 
     insertUser.run(
       demoId,
-      "demo@omnimodel.ai",
+      "demo@oneplace.ai",
       "Aarav Sharma (Demo)",
       hashPasswordRaw("demo1234"),
       "user",
@@ -863,7 +866,7 @@ function seedDatabase(db: DatabaseSync): void {
 
     insertUser.run(
       adminId,
-      "admin@omnimodel.ai",
+      "admin@oneplace.ai",
       "Platform Admin",
       hashPasswordRaw("admin1234"),
       "admin",
@@ -917,7 +920,7 @@ function seedDatabase(db: DatabaseSync): void {
     `).run(
       "conv_demo_001",
       demoId,
-      "Welcome to OmniModel Playground",
+      "Welcome to OnePlace Playground",
       "gemini-2.5-flash",
       "You are a helpful, concise AI assistant.",
       now,
@@ -931,7 +934,7 @@ function seedDatabase(db: DatabaseSync): void {
       "msg_demo_001",
       "conv_demo_001",
       "assistant",
-      `Welcome to **OmniModel**! You can switch between **${FREE_MONTHLY_TOKENS.toLocaleString()} free monthly tokens** on fast models (like \`gpt-4o-mini\`, \`gemini-2.5-flash\`, \`claude-3.5-haiku\`, and \`deepseek-v3-flash\`) or use your prepaid wallet balance for flagship models like \`claude-sonnet-4.5\`, \`gpt-5\`, and \`deepseek-r1\`.\n\nTry asking a question below or toggle **Compare Mode** to run two models side-by-side.`,
+      `Welcome to **OnePlace**! You can switch between **${FREE_MONTHLY_TOKENS.toLocaleString()} free monthly tokens** on fast models (like \`gpt-4o-mini\`, \`gemini-2.5-flash\`, \`claude-3.5-haiku\`, and \`deepseek-v3-flash\`) or use your prepaid wallet balance for flagship models like \`claude-sonnet-4.5\`, \`gpt-5\`, and \`deepseek-r1\`.\n\nTry asking a question below or toggle **Compare Mode** to run two models side-by-side.`,
       "",
       "gemini-2.5-flash",
       0,

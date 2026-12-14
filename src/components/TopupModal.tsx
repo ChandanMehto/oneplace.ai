@@ -83,8 +83,8 @@ export function TopupModal() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-md">
-      <div className="surface-card animate-scale-in relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4 backdrop-blur-md">
+      <div className="surface-card animate-scale-in relative max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-3xl p-4 sm:p-6 shadow-2xl">
         <button
           type="button"
           onClick={() => setTopupOpen(false)}
@@ -105,7 +105,7 @@ export function TopupModal() {
           </div>
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-2.5">
+        <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {RECHARGE_PACKS.map((pack) => {
             const active = !useCustom && selectedPackId === pack.id;
             return (
@@ -226,13 +226,13 @@ export function TopupModal() {
           />
         </div>
 
-        <div className="mt-4 flex gap-2">
+        <div className="mt-4 flex flex-col sm:flex-row gap-2">
           <input
             type="text"
             value={promoCode}
             onChange={(e) => setPromoCode(e.target.value)}
             placeholder="Promo code (FREEMODEL or TOPUP2X)"
-            className="flex-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-xs outline-none"
+            className="min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-xs outline-none"
           />
           <button
             type="button"

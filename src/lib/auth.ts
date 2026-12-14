@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { getDb, refreshUserFreeQuotaCounters, type DbApiKey, type DbUser } from "./db";
 
 const SESSION_COOKIE = "om_session";
-const SESSION_SECRET = process.env.SESSION_SECRET || "omnimodel-dev-secret-change-in-production";
+const SESSION_SECRET = process.env.SESSION_SECRET || "oneplace-dev-secret-change-in-production";
 
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString("hex");

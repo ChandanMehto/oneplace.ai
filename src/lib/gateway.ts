@@ -439,8 +439,8 @@ export async function* streamModelCompletion(params: {
       authorization: `Bearer ${provider.api_key}`,
     };
     if (provider.provider === "openrouter") {
-      headers["HTTP-Referer"] = "https://omnimodel.local";
-      headers["X-Title"] = "OmniModel Gateway";
+      headers["HTTP-Referer"] = "https://oneplace.local";
+      headers["X-Title"] = "OnePlace Gateway";
     }
 
     const url = `${provider.base_url.replace(/\/$/, "")}/chat/completions`;

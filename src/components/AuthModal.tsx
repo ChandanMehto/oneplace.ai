@@ -59,8 +59,8 @@ export function AuthModal() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-md">
-      <div className="surface-card animate-scale-in relative w-full max-w-md rounded-3xl p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4 backdrop-blur-md">
+      <div className="surface-card animate-scale-in relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-3xl p-5 sm:p-6 shadow-2xl">
         <button
           type="button"
           onClick={() => setAuthOpen(false)}
@@ -70,13 +70,13 @@ export function AuthModal() {
         </button>
 
         <h2 className="text-xl font-bold tracking-tight">
-          {mode === "login" ? "Sign in to OmniModel" : "Create your free account"}
+          {mode === "login" ? "Sign in to OnePlace" : "Create your free account"}
         </h2>
         <p className="mt-1 text-xs text-[var(--text-muted)]">
           Start with 1,000,000 free monthly tokens. Top up from $0.99 anytime.
         </p>
 
-        <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
           <button
             type="button"
             disabled={busy}
